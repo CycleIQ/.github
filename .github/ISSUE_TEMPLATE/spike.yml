@@ -1,0 +1,50 @@
+name: Spike
+description: A time-boxed investigation that answers one question. Its output is a doc or a decision, not production code.
+title: "Spike: <question>"
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: The one question this spike answers.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why the question matters now and what it blocks. Link related issues and decisions.
+    validations:
+      required: true
+  - type: input
+    id: time-box
+    attributes:
+      label: Time box
+      description: The most effort to spend before reporting back, e.g. "1 agent session" or "half a day".
+    validations:
+      required: true
+  - type: dropdown
+    id: output-kind
+    attributes:
+      label: Expected output
+      options:
+        - A doc (findings committed to docs/)
+        - A decision (an ADR or a comment for Dawid to decide on)
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: output-details
+    attributes:
+      label: Done when
+      description: What the doc or decision must contain for the spike to be finished.
+    validations:
+      required: true
+  - type: textarea
+    id: hw-test
+    attributes:
+      label: HW test
+      description: "`none`, or what Dawid has to try on hardware to answer the question."
+      value: none
+    validations:
+      required: true

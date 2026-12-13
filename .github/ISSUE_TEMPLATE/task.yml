@@ -1,0 +1,63 @@
+name: Task
+description: A piece of work an agent or Dawid can pick up. Every field must be filled before the issue gets the `ready` label.
+title: "<verb> <what>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write this so an agent with no other context can do the work and prove it is done.
+        See [CONTRIBUTING](https://github.com/CycleIQ/.github/blob/main/CONTRIBUTING.md) for the workflow.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this matters. Link the spec, decision records, parent issue or code it touches.
+    validations:
+      required: true
+  - type: input
+    id: goal
+    attributes:
+      label: Goal
+      description: The outcome in one sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: A checklist of observable results. Each item must be something a reviewer can check.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: verify
+    attributes:
+      label: Verify
+      description: The exact commands, tests or screenshots that prove each acceptance item. Prefer checks that run on a host machine.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What not to touch, and which issues cover nearby work. Write "nothing" if there is truly nothing.
+    validations:
+      required: true
+  - type: textarea
+    id: hw-test
+    attributes:
+      label: HW test
+      description: |
+        `none`, or a checklist Dawid runs on the bike or bench. If it is a checklist, the PR uses `Refs` instead of `Fixes`
+        and the issue gets `needs-hw-test`.
+      value: none
+    validations:
+      required: true
+  - type: textarea
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: Optional. Issues that must land first, as `CycleIQ/<repo>#<n>`.
+    validations:
+      required: false

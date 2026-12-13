@@ -1,0 +1,65 @@
+name: Protocol change
+description: Any change to the CAN wire protocol between the display and the ESC. Needs Dawid's approval before work starts.
+title: "Protocol: <change>"
+labels: ["protocol"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this in `cycleiq-protocol`; it is the parent issue for the change. Work starts only after Dawid approves it.
+        If the change is breaking, add the `protocol-breaking` label.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why the wire protocol has to change. Link the issue or decision that needs it.
+    validations:
+      required: true
+  - type: textarea
+    id: frames
+    attributes:
+      label: Affected frames
+      description: Each frame or signal that is added, changed or removed, with its ID, layout, period and units.
+    validations:
+      required: true
+  - type: dropdown
+    id: breaking
+    attributes:
+      label: Breaking
+      description: Breaking means an existing display or ESC build misreads or rejects traffic after the change. Breaking changes bump the protocol major version.
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: migration
+    attributes:
+      label: Migration
+      description: How mixed versions behave and the order to roll out (protocol tag, then ESC, then display, or otherwise). KT is unaffected unless stated.
+    validations:
+      required: true
+  - type: checkboxes
+    id: repos
+    attributes:
+      label: Sub-issues per repo
+      description: Tick each repo that needs a sub-issue. Each ticked repo gets its own sub-issue under this one.
+      options:
+        - label: "`cycleiq-protocol`: DBC, generated codecs, spec, conformance vectors, tag"
+        - label: "`bldc`: ESC implementation"
+        - label: "`peak`: display implementation"
+  - type: textarea
+    id: verify
+    attributes:
+      label: Verify
+      description: How the change is proven, e.g. conformance vectors passing in each repo, a CAN capture.
+    validations:
+      required: true
+  - type: textarea
+    id: hw-test
+    attributes:
+      label: HW test
+      description: "`none`, or a checklist Dawid runs with both ends flashed."
+      value: none
+    validations:
+      required: true
