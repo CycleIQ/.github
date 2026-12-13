@@ -113,6 +113,12 @@ open ──► ready ──► PR open ──► merged ──► closed
 - **Squash merge only.** The PR title becomes the commit on the default
   branch, so it must make sense on its own.
 - Only Dawid merges.
+- `main` (`master` in `bldc`) is protected: no direct pushes, no force
+  pushes, no deletion, linear history, and every required check must pass:
+  the repo's CI jobs and the PR title check.
+- Repo admins can merge a PR past failing or missing checks. That bypass is
+  for Dawid's emergencies only. **Agents never use it**, even when their
+  token allows it; a red check is fixed in the PR, or reported.
 - The PR template asks for:
   - `Fixes CycleIQ/<repo>#<n>`, or `Refs …` when the issue has a HW test
   - a short summary
