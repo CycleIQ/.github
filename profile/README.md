@@ -1,7 +1,9 @@
 # CycleIQ
 
 An e-bike system built to be the best on the market: a handlebar display, an
-ESC, and the protocol between them.
+ESC, and the protocol between them. Read the
+[product vision and v1.0 scope](https://github.com/CycleIQ/.github/blob/main/docs/vision.md),
+or the [plan and decision records](https://github.com/CycleIQ/.github/tree/main/docs).
 
 | Repo | What it is |
 | --- | --- |
