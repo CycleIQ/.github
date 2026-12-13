@@ -10,6 +10,14 @@ IDF_DIR=/opt/esp-idf
 python3 -m pip install --quiet --root-user-action=ignore \
   "clang-format==21.1.8" "cantools==45.3.1" "bleak==3.1.0"
 
+# Clang ASan/UBSan runtime, so the sanitizer host tests (peak, bldc) link
+# with clang 18 as well as gcc (CycleIQ/.github#16).
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q > /tmp/apt-get.log 2>&1 \
+  && apt-get install -y -q --no-install-recommends libclang-rt-18-dev \
+    >> /tmp/apt-get.log 2>&1 \
+  || { tail -40 /tmp/apt-get.log; exit 1; }
+
 # ESP-IDF v6.0.1 for the ESP32-P4 (app) and ESP32-C6 (ESP-Hosted).
 if [ ! -d "$IDF_DIR/.git" ]; then
   git clone -q -b "$IDF_VERSION" --depth 1 --recurse-submodules \
