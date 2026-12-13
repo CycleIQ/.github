@@ -44,14 +44,48 @@ headings as the form, in the same order, so both look alike:
 
 ### Labels
 
-- Area: `display-ui`, `display-core`, `ctrl-cycleiq`, `ctrl-kt`, `protocol`,
-  `esc-app`, `ble`, `ota`, `power`, `hardware`, `tooling`, `docs`
-- Flags:
-  - `ready`: every field is filled; the issue can be picked up
-  - `needs-hw-test`: the code is merged and waits for Dawid to test on hardware
-  - `protocol-breaking`: older display or ESC builds stop working with it
-  - `safety`: touches assist, current or speed limits, walk mode, watchdogs or
-    fault handling
+Every repo has the same labels, so filters on the org board work across
+repos. [`labels.yml`](labels.yml) is the single source of truth. To change a
+label, edit that file in a PR, then apply it to every repo:
+
+```sh
+scripts/sync-labels.sh --dry-run .github peak peak-hardware cycleiq-protocol bldc
+scripts/sync-labels.sh .github peak peak-hardware cycleiq-protocol bldc
+```
+
+The script uses only `gh api` REST calls, so it also works in cloud agent
+sessions. It creates and updates labels, deletes GitHub's defaults (`bug`,
+`enhancement` and so on), and only warns about labels it doesn't know. A
+second run reports `0 change(s)`. Don't add labels by hand in one repo. Issue
+type (Task, Bug, Spike) comes from org issue types, not labels.
+
+**Area** labels say which part of the system an issue touches. Use one or
+more; they can sit in any repo, e.g. a `peak` issue labelled `protocol`.
+
+| Label | Use it for |
+| --- | --- |
+| `display-ui` | Display screens, widgets, the string table and UI behaviour. UI design itself is Dawid's track. |
+| `display-core` | Display drivers, board support, tasks, storage and settings |
+| `ctrl-cycleiq` | The display's CycleIQ ESC backend over CAN |
+| `ctrl-kt` | The display's legacy KT controller backend over UART |
+| `protocol` | The CAN contract: DBC, generated codecs, behaviour spec |
+| `esc-app` | The e-bike app in `bldc` (`applications/cycleIQ/`, `app_cycleiq.c`) |
+| `ble` | Bluetooth LE: ESP-Hosted, bonding, NUS, the VESC Tool bridge |
+| `ota` | Over-the-air firmware updates |
+| `power` | VIN sensing, sleep, wake and power-button handling |
+| `hardware` | PCB, schematics, BOM and fab outputs |
+| `tooling` | Build, CI, scripts and repo tooling |
+| `docs` | Documentation, specs and decision records |
+
+**Flags** carry workflow state and risk. Agents can't edit the board, so
+these labels are how they track state.
+
+| Label | Meaning | Who sets it |
+| --- | --- | --- |
+| `ready` | Every field is filled; the issue can be picked up | Whoever completes the fields |
+| `needs-hw-test` | The code is merged and waits for Dawid to test on hardware | The agent, when its PR has a HW test |
+| `protocol-breaking` | Older display or ESC builds stop working with it | The protocol change issue; needs Dawid's approval |
+| `safety` | Touches assist, current or speed limits, walk mode, watchdogs or fault handling | Anyone who spots it; Dawid approves the work |
 
 ### Lifecycle
 
