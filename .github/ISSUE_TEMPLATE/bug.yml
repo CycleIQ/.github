@@ -1,0 +1,66 @@
+name: Bug
+description: Something on the bike, the display, the ESC or the tools behaves wrongly.
+title: "<what is wrong>"
+body:
+  - type: input
+    id: firmware-version
+    attributes:
+      label: Firmware version
+      description: Tag or commit of each firmware involved, e.g. `peak v0.3.0`, `bldc v1.0.0 (a1b2c3d)`.
+    validations:
+      required: true
+  - type: dropdown
+    id: hardware-revision
+    attributes:
+      label: Hardware revision
+      description: The display PCB revision. Rev A is the v1 hardware.
+      options:
+        - rev A
+        - other (say which under steps)
+        - not hardware-related
+    validations:
+      required: true
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller
+      options:
+        - CycleIQ (CAN)
+        - KT (UART)
+        - none / not relevant
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from power-on. Include riding conditions if they matter (speed, assist level, battery state).
+      value: |
+        1. 
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happened instead. Photos or screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Serial output, CAN or KT captures, VESC Tool fault codes. Pasted text is formatted as code automatically.
+      render: text
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        If this can affect assist, braking, speed limiting or battery safety, say so in the title and add the `safety` label.
