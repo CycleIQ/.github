@@ -217,6 +217,8 @@ The setup script installs:
 - `clang-format` **21.1.8**, `cantools` **45.3.1** and `bleak` **3.1.0** from
   PyPI. Use the same `clang-format` locally:
   `pip install clang-format==21.1.8`.
+- `libclang-rt-18-dev` from apt, the ASan/UBSan runtime that clang 18 needs
+  to link the sanitizer host tests in `peak` and `bldc`
 - the `peak` and `bldc` submodules, rewriting their SSH URLs to HTTPS for the
   clone
 
@@ -238,12 +240,14 @@ make -C bldc cycleiq_mini
 
 # peak
 . /opt/esp-idf/export.sh
-cd peak/software && idf.py build
+cd peak/software
+idf.py set-target esp32p4   # once per fresh checkout
+idf.py build
 ```
 
-`peak` keeps its configuration in the committed `sdkconfig`. Don't run
-`idf.py set-target` there: with no `sdkconfig.defaults` yet, it resets the
-configuration to IDF defaults (Bluetooth off) and the build fails.
+`peak` keeps its configuration in the committed `sdkconfig.defaults`;
+`sdkconfig` is generated and gitignored, so `idf.py set-target esp32p4` is
+safe and needed once in a fresh checkout.
 
 ### Changing the environment
 
