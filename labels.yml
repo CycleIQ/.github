@@ -1,0 +1,60 @@
+# CycleIQ labels: the single source of truth for every CycleIQ repo.
+# Apply with: scripts/sync-labels.sh <repo>...
+#
+# Keep this file flat: one "- name:" entry per label, followed by "color:"
+# (six hex digits, no "#") and "description:" (at most 100 characters).
+# Quote values that contain a colon. The sync script parses this format
+# without a YAML library, so don't add nesting, anchors or block scalars.
+# What each label means, and when to use it, is in CONTRIBUTING.md.
+
+# Area: which part of the system the work touches (cool colours).
+- name: display-ui
+  color: 1d76db
+  description: "Display: screens, widgets, string table and UI behaviour"
+- name: display-core
+  color: 0052cc
+  description: "Display: drivers, board support, tasks, storage and settings"
+- name: ctrl-cycleiq
+  color: 5319e7
+  description: "Display: CycleIQ ESC controller backend (CAN)"
+- name: ctrl-kt
+  color: c5b4e3
+  description: "Display: legacy KT controller backend (UART)"
+- name: protocol
+  color: 006b75
+  description: "CycleIQ CAN protocol: DBC, generated codecs, spec"
+- name: esc-app
+  color: 17a2b8
+  description: "ESC: the e-bike app in bldc (applications/cycleIQ)"
+- name: ble
+  color: 3e4b9e
+  description: "Bluetooth LE: ESP-Hosted, bonding, NUS and the VESC Tool bridge"
+- name: ota
+  color: 7057ff
+  description: "Over-the-air firmware updates"
+- name: power
+  color: 5d6d7e
+  description: "Power: VIN sensing, sleep, wake and power-button handling"
+- name: hardware
+  color: 795548
+  description: "PCB, schematics, BOM and fab outputs"
+- name: tooling
+  color: c5def5
+  description: "Build, CI, scripts and repo tooling"
+- name: docs
+  color: d4c5f9
+  description: "Documentation, specs and decision records"
+
+# Flags: workflow state and risk (signal colours).
+- name: ready
+  color: 0e8a16
+  description: "Every issue field is filled; an agent can pick it up"
+- name: needs-hw-test
+  color: fbca04
+  description: "Merged; waiting for Dawid to flash and test on hardware"
+- name: protocol-breaking
+  color: d93f0b
+  description: "Older display or ESC builds stop working with this change"
+- name: safety
+  color: b60205
+  description: "Assist, current or speed limits, walk mode, watchdogs or faults"
