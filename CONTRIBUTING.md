@@ -143,3 +143,72 @@ not.
 - `cycleiq-protocol` submodules point only at **tagged** protocol versions,
   never at a bare commit or a branch. To pick up a protocol change, tag it in
   `cycleiq-protocol` first, then bump the submodule to that tag.
+
+## Agent environment
+
+Cloud agent sessions run in the **CycleIQ** Claude Code environment (a
+personal environment of Dawid's, with all five repos). A fresh session there
+can build and test every repo with nothing installed by hand.
+
+### What it has
+
+| Setting | Value |
+| --- | --- |
+| Network | Limited: default package managers, plus `dl.espressif.com`, `components.espressif.com`, `components-file.espressif.com`, `developer.arm.com`, `armkeil.blob.core.windows.net` |
+| Environment variable | `IDF_COMPONENT_CHECK_NEW_VERSION=0` |
+| Setup script | [`scripts/agent-environment-setup.sh`](scripts/agent-environment-setup.sh), pasted into the environment's settings |
+
+Why each host is there:
+
+- `dl.espressif.com`: ESP-IDF's Python constraints file, fetched by
+  `install.sh`. The toolchains themselves come from GitHub releases.
+- `components.espressif.com`, `components-file.espressif.com`: the IDF
+  component registry (LVGL, ST7701, ESP-Hosted) pinned in
+  `peak/software/dependencies.lock`.
+- `developer.arm.com`, `armkeil.blob.core.windows.net`: ARM GCC
+  7-2018-q2-update for `bldc`; the first redirects to the second.
+
+The setup script installs:
+
+- ESP-IDF **v6.0.1** in `/opt/esp-idf`, with tools for `esp32p4` and
+  `esp32c6` in `~/.espressif`
+- ARM GCC **7-2018-q2-update** in `bldc/tools/`, through `make arm_sdk_install`
+  (the same version as `bldc`'s CI)
+- `clang-format` **21.1.8**, `cantools` **45.3.1** and `bleak` **3.1.0** from
+  PyPI. Use the same `clang-format` locally:
+  `pip install clang-format==21.1.8`.
+- the `peak` and `bldc` submodules, rewriting their SSH URLs to HTTPS for the
+  clone
+
+`IDF_COMPONENT_CHECK_NEW_VERSION=0` works around a component manager problem:
+with the update check on, `idf.py build` in `peak` fails with "Missing
+required kconfig option after retry", because the check pulls in Kconfig
+conditions from newer `esp_hosted` releases than the one pinned.
+
+### Build and test commands
+
+From the directory that holds the checkouts:
+
+```sh
+# cycleiq-protocol
+make -C cycleiq-protocol/tests run
+
+# bldc
+make -C bldc cycleiq_mini
+
+# peak
+. /opt/esp-idf/export.sh
+cd peak/software && idf.py build
+```
+
+`peak` keeps its configuration in the committed `sdkconfig`. Don't run
+`idf.py set-target` there: with no `sdkconfig.defaults` yet, it resets the
+configuration to IDF defaults (Bluetooth off) and the build fails.
+
+### Changing the environment
+
+Edit `scripts/agent-environment-setup.sh` in a PR first, then paste the merged
+script into the environment's Setup script field (the gear beside CycleIQ
+in the cloud environment menu). Only Dawid changes environment settings. The script
+runs as root from the directory that holds the checkouts, skips repos that
+aren't attached, and is safe to re-run.
