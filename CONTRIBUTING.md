@@ -19,8 +19,33 @@ these.
 
 Every piece of work is an issue in the repo that owns the code. A feature that
 spans repos gets a parent issue (in `cycleiq-protocol` when it changes the
-contract) with a sub-issue in each repo. Roadmap tracks are parent issues in
-this repo.
+contract) with a sub-issue in each repo.
+
+Each repo groups its own work into **epics**:
+
+- An epic is a parent issue in the repo that owns the work, titled
+  `Epic: <area>`, with that repo's issues as sub-issues. Use the Feature type
+  (there is no Epic issue type) and the area labels of its issues.
+- An epic is never `ready`; its issues are. It says what the area covers and
+  the order its issues go in.
+- A roadmap track (plan section 7) is one or more epics in the repos that own
+  it, not a parent issue here. Tracks 0 and 1 were filed before this rule and
+  stay as parent issues in this repo.
+
+Example: ESC app v1 is the epics
+[bldc#23–#27](https://github.com/CycleIQ/bldc/issues?q=is%3Aissue+%22Epic%3A%22).
+
+**Dependencies.** When an issue can't start until another lands, list it under
+Depends on *and* set it as a GitHub "blocked by" relation, so the board shows
+what is blocked. Agents set relations over REST with the blocking issue's `id`
+(not its number):
+
+```sh
+gh api repos/CycleIQ/<repo>/issues/<n>/dependencies/blocked_by \
+  --method POST -F issue_id=<id of the blocking issue>
+gh api repos/CycleIQ/<repo>/issues/<epic>/sub_issues \
+  --method POST -F sub_issue_id=<id of the child issue>
+```
 
 Pick the form that fits:
 
