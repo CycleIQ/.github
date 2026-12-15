@@ -53,7 +53,7 @@ Linear is out: the free tier's 2 teams and 250 issues are too tight, and the pai
 ### Layout
 - **`peak` moves into the `CycleIQ` org.** All repos then sit together: `peak`, `peak-hardware`, `cycleiq-protocol`, `bldc`. Organization-level issue types (Bug, Feature, Task, Spike) and one organization Project span all of them. GitHub redirects the old URLs.
 - **Issues live in the repo that owns the code.** A feature spanning repos becomes a parent issue with sub-issues in each repo. The parent goes in the repo that owns the contract, usually `cycleiq-protocol`.
-- **Roadmap tracks (section 7) are parent issues** with sub-issues. The organization Project groups by parent issue to show progress.
+- **Each repo groups its own work into epics**: parent issues in that repo, with its issues as sub-issues and GitHub "blocked by" relations between them. A roadmap track (section 7) is one or more epics in the repos that own it. Tracks 0 and 1 were filed as parent issues in `CycleIQ/.github` before this rule (amended 2026-12-15, ADR 0001). The organization Project groups by parent issue to show progress.
 - **One organization Project (the board) is for Dawid.** Its built-in workflows add new issues automatically and move items when issues close or PRs merge. **Agents never touch the board**; GraphQL is blocked in cloud sessions, so they work only through issues, labels and sub-issues over REST.
 - **Statuses that matter to agents are labels**, which agents can set:
   - `ready`: has acceptance criteria and a way to verify; an agent can pick it up
@@ -203,7 +203,7 @@ peak/
 
 **UI design is a separate track.** Visual language, layouts and navigation will be worked out in a dedicated design conversation. Dawid wants his own take, since no existing display gets this right. The items above are requirements on that design, not the design itself. Input: `software/prototypes/main.html` (the current gauge prototype). Until the design track delivers, the firmware builds the infrastructure (simulator, theme tokens, presenters, screenshot tests) and keeps a placeholder ride screen.
 
-## 7. Roadmap (each track is a parent issue)
+## 7. Roadmap (each track becomes epics in the repos that own it)
 
 | # | Project | Contents | Exit criteria |
 | --- | --- | --- | --- |
@@ -216,7 +216,7 @@ peak/
 | 6 | **Display v1.0** | Section 6 must-haves implemented on the approved design; performance budgets | v1.0 release |
 | 7 | Companion app *(later)* | BLE app service, phone app, whole-bike OTA | n/a |
 
-Projects 2 and 3 can run alongside 4: the parity work can start on the current protocol behind the backend interface. Each track's issues come from these rows.
+Projects 2 and 3 can run alongside 4: the parity work can start on the current protocol behind the backend interface. Each track's epics and issues come from these rows.
 
 ---
 
@@ -225,7 +225,7 @@ Each decision has a full record in [`adr/`](adr/): context, decision, consequenc
 
 | # | Decision | Notes |
 | --- | --- | --- |
-| 1 | ~~One Linear team~~ → **GitHub-native tracking** | Linear free tier too limited, paid is a no-go; a custom tracker is deferred. Issues + org issue types + sub-issues + labels; an organization Project as Dawid's board; `peak` moves into `CycleIQ`; Dawid transfers it himself. See section 2. |
+| 1 | ~~One Linear team~~ → **GitHub-native tracking** | Linear free tier too limited, paid is a no-go; a custom tracker is deferred. Issues + org issue types + sub-issues + labels; an organization Project as Dawid's board; `peak` moves into `CycleIQ`; Dawid transfers it himself. See section 2. Amended 2026-12-15: each repo groups its work into its own epics; tracks are no longer parent issues in `CycleIQ/.github`. |
 | 2 | Hardware moves to its own `peak-hardware` repo; the current PCB is **rev A = v1 hardware** | Firmware has a single hardware revision, with pins defined in one header. The v1.0 feature set is limited to what this board has: no buzzer, IMU or light output. |
 | 3 | Protocol frames are defined in a **DBC file**; C and Python codecs are generated with `cantools` and committed; CI checks they're up to date | Behaviour (handshake, timing, freshness, acks) goes in a markdown spec plus a small hand-written C layer. Tentative: v1 uses little-endian (Intel) signals to avoid DBC's error-prone Motorola bit numbering. Round-trip tests and conformance vectors catch layout mistakes. |
 | 4 | Display firmware in **restricted C++20**; protocol and ESC stay C | No exceptions, no RTTI, no heap after boot; fixed-capacity containers; unit types, `enum class`, `Field<T>` (value + source + timestamp). Rules in `AGENTS.md`, enforced by lint and compiler flags. |

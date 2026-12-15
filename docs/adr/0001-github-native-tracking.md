@@ -2,10 +2,10 @@
 
 **Decision:** all work is tracked on GitHub: issues in the repo that owns the
 code, organization issue types (Bug, Feature, Task, Spike), sub-issues for
-cross-repo features and roadmap tracks, a shared label set, and one
+cross-repo features and for each repo's epics, a shared label set, and one
 organization Project board that only Dawid uses.
 
-Status: Accepted · Plan: [section 2](../plan.md#2-issue-tracking-github-native)
+Status: Accepted, amended 2026-12-15 (see [Amendment](#amendment-2026-12-15-per-repo-epics)) · Plan: [section 2](../plan.md#2-issue-tracking-github-native)
 
 ## Context
 
@@ -19,8 +19,9 @@ GitHub REST API but not GraphQL, which rules out editing Projects from an agent.
 - `peak` moves into the `CycleIQ` org (Dawid transfers it), so every repo sits
   together and org-level issue types and one Project span all of them.
 - Issues live in the repo that owns the code. A cross-repo feature is a parent
-  issue, usually in `cycleiq-protocol`, with sub-issues in each repo. Roadmap
-  tracks are parent issues in `CycleIQ/.github`.
+  issue, usually in `cycleiq-protocol`, with sub-issues in each repo. Each repo
+  groups its own work into epics (amended 2026-12-15; originally: roadmap
+  tracks are parent issues in `CycleIQ/.github`).
 - Statuses agents care about are labels: `ready` (every issue-form field
   filled; an agent can pick it up) and `needs-hw-test` (merged, waiting for
   Dawid's hardware run). "In review" is the linked PR; "done" is a closed issue.
@@ -43,3 +44,20 @@ GitHub REST API but not GraphQL, which rules out editing Projects from an agent.
 - **Linear, one team.** The free tier's 2 teams and 250 issues are too tight,
   and the paid plan is a no-go.
 - **A custom agent-native tracker.** Deferred as too much work for now.
+
+## Amendment (2026-12-15): per-repo epics
+
+Roadmap tracks were parent issues in `CycleIQ/.github`. Dawid decided, when
+the ESC app v1 work was filed, that each repo owns its issues and groups them
+under its own epics instead:
+
+- An epic is a parent issue in the repo that owns the work, titled
+  `Epic: <area>`, type Feature (the org has no Epic type), with that repo's
+  issues as sub-issues. A track becomes one or more epics.
+- Dependencies are GitHub "blocked by" relations as well as the issue form's
+  Depends on field.
+- Why: one org-level parent per track forces a repo's issues into a single
+  flat list. Epics in the repo let it organise work by area (skeleton, inputs,
+  assist and safety, ...) and keep the parent next to the code.
+- Tracks 0 and 1, already done, stay as parent issues here. Cross-repo
+  features still get a parent in the repo that owns the contract.
