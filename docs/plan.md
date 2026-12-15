@@ -116,14 +116,14 @@ Agents need to build and test without you. That means a saved environment setup 
 ## 4. Protocol v1 (rewrite)
 
 ### Single source of truth (decision 3)
-The **DBC file** is the source of truth for frame layout. `cantools` generates C (integer-only, no allocation) and Python codecs from it. The generated code is committed, and CI fails if it's out of date. SavvyCAN or other CAN analyzers read the DBC directly. The frame table in `docs/protocol.md` is generated. v1 uses little-endian signals.
+The **DBC file** is the source of truth for frame layout. `cantools` generates integer-only C (no allocation) from it, wrapped by a small hand-written C library; Python tools load the DBC with `cantools` (ADR 0012). The generated code is committed, and CI fails if it's out of date. SavvyCAN or other CAN analyzers read the DBC directly. The frame table in `docs/protocol.md` is generated. v1 uses little-endian signals.
 
 Behaviour (handshake, timing and freshness, acks, the config transaction) goes in the written spec plus a small hand-written C layer with its own tests. Shared **conformance vectors** (byte arrays with their expected decoded values) run in every repo's CI.
 
 ### New in v1
-- **Handshake and capabilities.** A `HELLO` in both directions carries the protocol major/minor, firmware version, hardware variant and a capability bitmap. The display shows only what the controller says it provides. KT gets a fixed capability set inside the display. If the major versions differ, the display refuses to send assist commands and shows a clear "update required" screen.
+- **Handshake and capabilities.** *(Settled by ADR 0012: no separate `HELLO`; the display's heartbeat and the ESC's info frame from ADR 0011 carry it.)* The display's heartbeat carries its protocol major/minor; the ESC's info frame carries the protocol major/minor, firmware version, hardware variant and a capability bitmap. The display shows only what the controller says it provides. KT gets a fixed capability set inside the display. If the major versions differ, the display refuses to send assist commands and shows a clear "update required" screen, and the ESC ignores the display's heartbeats, so it never gives assist.
 - **Freshness rules in the spec.** Each telemetry frame has a nominal period and a stale timeout (for example 3× the period). Past the timeout, the display blanks that field and the ESC is treated as lost.
-- **Command acks:** a sequence number plus an `ACK` / `NACK(reason)`. Today the state frame stands in for an ack.
+- **Command acks:** a sequence number on every ride command, applied once and echoed with its result in the state frame (ADR 0012); only the config channel has its own response frame.
 - **More telemetry, mostly already computed in the ESC:**
   - battery current
   - **running counters** with an ESC boot ID: wheel distance, Wh and Ah drawn and regenerated (decision 8). The ESC stops computing trip data.
@@ -134,7 +134,7 @@ Behaviour (handshake, timing and freshness, acks, the config transaction) goes i
   - VESC fault codes
   - brake and throttle state
 - **Config channel:** read and write parameters by ID, with acks, persisted in ESC EEPROM. This covers wheel circumference, speed limit, battery cell count and chemistry (replacing the hardcoded 13S %), per-gear current tables and PAS sensitivity.
-- **ESC firmware update over CAN**, using VESC's existing CAN bootloader path. That would let the phone update the whole bike: phone → display → ESC.
+- **ESC firmware update over CAN** *(after v1.0.0; IDs reserved, ADR 0012)*, using VESC's existing CAN bootloader path. That would let the phone update the whole bike: phone → display → ESC.
 - **Stays on classic CAN.** The VESC hardware (STM32F4) has no CAN-FD.
 
 ### Compatibility
@@ -216,7 +216,7 @@ peak/
 | 6 | **Display v1.0** | Section 6 must-haves implemented on the approved design; performance budgets | v1.0 release |
 | 7 | Companion app *(later)* | BLE app service, phone app, whole-bike OTA | n/a |
 
-Projects 2 and 3 can run alongside 4: the parity work can start on the current protocol behind the backend interface. Each track's epics and issues come from these rows.
+Projects 2 and 3 can run alongside 4: the parity work can start on the current protocol behind the backend interface. The rewrite (4) is the first display to speak protocol v1; today's display firmware stays on v0.1.0, so the ESC app on v1 is ridden only once the rewrite's CycleIQ backend works (ADR 0012). Each track's epics and issues come from these rows.
 
 ---
 
@@ -227,7 +227,7 @@ Each decision has a full record in [`adr/`](adr/): context, decision, consequenc
 | --- | --- | --- |
 | 1 | ~~One Linear team~~ → **GitHub-native tracking** | Linear free tier too limited, paid is a no-go; a custom tracker is deferred. Issues + org issue types + sub-issues + labels; an organization Project as Dawid's board; `peak` moves into `CycleIQ`; Dawid transfers it himself. See section 2. Amended 2026-12-15: each repo groups its work into its own epics; tracks are no longer parent issues in `CycleIQ/.github`. |
 | 2 | Hardware moves to its own `peak-hardware` repo; the current PCB is **rev A = v1 hardware** | Firmware has a single hardware revision, with pins defined in one header. The v1.0 feature set is limited to what this board has: no buzzer, IMU or light output. |
-| 3 | Protocol frames are defined in a **DBC file**; C and Python codecs are generated with `cantools` and committed; CI checks they're up to date | Behaviour (handshake, timing, freshness, acks) goes in a markdown spec plus a small hand-written C layer. Tentative: v1 uses little-endian (Intel) signals to avoid DBC's error-prone Motorola bit numbering. Round-trip tests and conformance vectors catch layout mistakes. |
+| 3 | Protocol frames are defined in a **DBC file**; C and Python codecs are generated with `cantools` and committed; CI checks they're up to date | Behaviour (handshake, timing, freshness, acks) goes in a markdown spec plus a small hand-written C layer. v1 uses little-endian (Intel) signals (confirmed by ADR 0012) to avoid DBC's error-prone Motorola bit numbering. Round-trip tests and conformance vectors catch layout mistakes. |
 | 4 | Display firmware in **restricted C++20**; protocol and ESC stay C | No exceptions, no RTTI, no heap after boot; fixed-capacity containers; unit types, `enum class`, `Field<T>` (value + source + timestamp). Rules in `AGENTS.md`, enforced by lint and compiler flags. |
 | 5 | **No Wi-Fi in v1**; BLE only | The existing Wi-Fi/UDP code is already unused and gets deleted. Can return later as a self-contained module (self-update, large transfers). |
 | 6 | **Keep the VESC Tool BLE bridge, usable while riding**, secured by pairing | Only bonded devices can reach NUS or OTA (characteristics require an encrypted, authenticated link). New devices pair only in pairing mode, entered from the display, using a passkey shown on screen. Settings can list and forget paired devices. OTA transfers are allowed from a bonded device, but the new image only installs when the bike is stopped. Early spike: check that VESC Tool's pairing works on Android, iOS and desktop, and that bonds persist across reboots on ESP-Hosted. |
@@ -236,6 +236,7 @@ Each decision has a full record in [`adr/`](adr/): context, decision, consequenc
 | 9 | **Mountain mode: boot combo only; never persists; ESC-enforced** | The ESC always powers on in Normal. Unlock only via the boot combo. While active: accent colour changes and a permanent badge shows. The display shows the mode the ESC reports. Unlocking from the app may come later and is out of scope for now. |
 | 10 | **v1.0 scope agreed (section 6); UI design is a separate track** | Must-haves: readability, honest numbers, performance budgets, trip computer, alerts, on-display config, rider power, built for 3 buttons and gloves. Later: companion app, PIN/theft, navigation. Visual and interaction design happens in its own conversation; firmware stays design-agnostic until then. |
 | 11 | **ESC and display: heartbeat, info frame, OFF, the Mountain window; the ESC owns SoC** | Agreed with the ESC app architecture on 2026-12-14. The display sends a ~10 Hz heartbeat (ESC holds ~3 s, then zero assist, OFF after ~60 s) and an explicit OFF; the ESC sends an info frame (versions, modes, gear count); Mountain accepted only within 5 s of ESC boot. Amends 8: the ESC owns SoC. |
+| 12 | **Protocol v1 design** | Agreed 2026-12-15. HELLO merged into the heartbeat and info frame; ride commands sequenced and echoed in the state frame; CAN IDs in a `0xC1` block above VESC's with a priority field; stale after three periods, ESC lost after 1 s; a hand-written C library wraps the generated codec; JSON conformance vectors generated into a C runner; little-endian confirmed; ESC update over CAN later; the display rewrite implements v1 first. Amends 3 and 11. |
 
 ## 8. Decisions
 All resolved; see the Decision log above.
