@@ -27,3 +27,4 @@ supersedes the old one.
 | [0008](adr/0008-esc-sends-counters-display-owns-trips.md) | The ESC sends raw running counters; the display owns trip data |
 | [0009](adr/0009-mountain-mode-boot-combo-only.md) | Mountain mode: boot combo only, never persists, ESC-enforced |
 | [0010](adr/0010-v1-scope-and-separate-ui-design-track.md) | v1.0 scope agreed; UI design is a separate track |
+| [0011](adr/0011-esc-display-liveness-handshake-and-power.md) | ESC and display: heartbeat, info frame, OFF, the Mountain window; the ESC owns SoC |
