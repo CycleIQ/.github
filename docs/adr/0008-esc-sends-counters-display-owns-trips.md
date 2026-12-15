@@ -4,7 +4,7 @@
 drawn and regenerated) plus a boot ID, and deletes its own trip code; the
 display computes and saves the odometer, trips, averages, Wh/km and range.
 
-Status: Accepted · Plan: [section 4](../plan.md#4-protocol-v1-rewrite), [decision log](../plan.md#decision-log)
+Status: Accepted, amended by [ADR 0011](0011-esc-display-liveness-handshake-and-power.md) (the ESC owns state of charge) · Plan: [section 4](../plan.md#4-protocol-v1-rewrite), [decision log](../plan.md#decision-log)
 
 ## Context
 
