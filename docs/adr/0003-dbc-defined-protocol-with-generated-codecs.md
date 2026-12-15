@@ -5,7 +5,7 @@ codecs are generated from it with `cantools` and committed, and CI fails if
 they're out of date. Behaviour goes in a markdown spec plus a small
 hand-written C layer. v1 uses little-endian signals.
 
-Status: Accepted · Plan: [section 4](../plan.md#4-protocol-v1-rewrite), [decision log](../plan.md#decision-log)
+Status: Accepted, amended 2026-12-15 by [ADR 0012](0012-protocol-v1-design.md) (see [Amendment](#amendment-2026-12-15-adr-0012)) · Plan: [section 4](../plan.md#4-protocol-v1-rewrite), [decision log](../plan.md#decision-log)
 
 ## Context
 
@@ -39,3 +39,16 @@ they can read and change safely.
   decision; no machine-readable contract for tools or other languages.
 - **Big-endian (Motorola) signals.** Rejected for v1 because DBC's Motorola bit
   numbering is error-prone. The plan marks this choice as tentative.
+
+## Amendment (2026-12-15, ADR 0012)
+
+[ADR 0012](0012-protocol-v1-design.md) designs v1 on this record and changes
+it in three places:
+
+- **Little-endian is confirmed**, no longer tentative.
+- **Python uses the DBC, not generated code.** `cantools` has no Python code
+  generator; the Python codec loads the DBC with `cantools` at run time.
+- **The generated C is internal.** A hand-written C library wraps it with
+  typed structs, readers that check ID, length and every range, and the
+  behaviour helpers. Conformance vectors are hand-written JSON, checked
+  against the DBC and generated into a C runner that every consumer compiles.

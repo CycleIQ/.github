@@ -5,7 +5,7 @@ ESC answers with an info frame describing what it offers, holds or drops
 assist when the heartbeat stops, and accepts Mountain only in a short window
 after boot. The ESC also owns battery state of charge.
 
-Status: Accepted · ESC design: [`bldc` architecture](https://github.com/CycleIQ/bldc/blob/master/applications/cycleIQ/docs/architecture.md), [ESC spec](https://github.com/CycleIQ/bldc/blob/master/applications/cycleIQ/docs/spec.md)
+Status: Accepted, amended 2026-12-15 by [ADR 0012](0012-protocol-v1-design.md) (see [Amendment](#amendment-2026-12-15-adr-0012)) · ESC design: [`bldc` architecture](https://github.com/CycleIQ/bldc/blob/master/applications/cycleIQ/docs/architecture.md), [ESC spec](https://github.com/CycleIQ/bldc/blob/master/applications/cycleIQ/docs/spec.md)
 
 ## Context
 
@@ -78,3 +78,19 @@ what the display must send and what it can rely on:
 - **The display enforces Mountain.** Rejected by ADR 0009.
 - **The display computes SoC from voltage.** Rejected: only the ESC measures
   current, and its foldback needs the SoC.
+
+## Amendment (2026-12-15, ADR 0012)
+
+[ADR 0012](0012-protocol-v1-design.md) makes this record's heartbeat and info
+frame protocol v1's handshake, in place of plan §4's HELLO:
+
+- The heartbeat also carries the display's protocol major and minor. The ESC
+  counts a heartbeat as alive only if its major matches and its sequence
+  number changed.
+- The info frame also carries the protocol major and minor, the hardware
+  variant and a capability bitmap, and is resent when its contents change or
+  the heartbeat shows a stale boot id.
+- The walk frame carries a counter that must change for walk to stay on.
+
+Everything else here stands. The exact frames are in the
+[`cycleiq-protocol` spec](https://github.com/CycleIQ/cycleiq-protocol/blob/main/docs/spec.md).
