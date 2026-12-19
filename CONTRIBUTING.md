@@ -108,7 +108,7 @@ these labels are how they track state.
 | Label | Meaning | Who sets it |
 | --- | --- | --- |
 | `ready` | Every field is filled; the issue can be picked up | Whoever completes the fields |
-| `needs-hw-test` | The code is merged and waits for Dawid to test on hardware | The agent, when its PR has a HW test |
+| `needs-hw-test` | Bench or ride test sub-issue awaiting verification | Agent creating the sub-issue |
 | `protocol-breaking` | Older display or ESC builds stop working with it | The protocol change issue; needs Dawid's approval |
 | `safety` | Touches assist, current or speed limits, walk mode, watchdogs or fault handling | Anyone who spots it; Dawid approves the work |
 
@@ -116,17 +116,50 @@ these labels are how they track state.
 
 ```
 open ──► ready ──► PR open ──► merged ──► closed
-                                  │
-                                  └─► needs-hw-test ──► Dawid tests ──► closed
 ```
 
 1. **Open.** The issue exists but may be missing fields.
 2. **Ready.** Context, Goal, Acceptance, Verify, Out of scope and HW test are
    all filled. Only then does it get the `ready` label.
 3. **PR open.** "In review" is shown by the linked PR; there is no label for it.
-4. **Merged.** If the issue has no HW test, `Fixes` in the PR closes it. If it
-   has one, the PR uses `Refs`, the issue gets `needs-hw-test`, and stays open.
-5. **Closed.** Dawid closes hardware-tested issues after running the checklist.
+4. **Merged.** The PR closes the implementation issue on merge. Deferred
+   bench and ride checks stay open in the trackers below.
+
+### Hardware and ride checks
+
+In the issue's HW test field, write `none` or describe what needs checking
+on the bench, on a ride, or both. Keep required pre-merge evidence and
+safety approvals in place. Only deferred checks go into these two permanent
+org-wide issues.
+
+- [Hardware bench checks](https://github.com/CycleIQ/.github/issues/26) for checks that can run without riding.
+- [Ride checks](https://github.com/CycleIQ/.github/issues/27) for checks that require riding the bike.
+
+Before requesting review, create **one test sub-issue per PR per applicable
+tracker** in the PR's repo. A PR needing both kinds of checks gets two
+sub-issues. Reuse them when the PR changes.
+
+1. Create a Task labelled `needs-hw-test`. Leave `ready` off. Link the PR
+   and implementation issue, list hardware and setup, and put one checkbox
+   per action with its expected result in the HW test field.
+2. Set the tracker as the GitHub parent using the test issue's numeric
+   `id`. Use the tracker repo for the request even when the child lives
+   in another repo.
+
+   ```sh
+   gh api repos/CycleIQ/.github/issues/"${tracker_number}"/sub_issues \
+     --method POST -F sub_issue_id="$test_issue_id"
+   ```
+
+3. Link the test sub-issues in the PR's reviewer notes. Use `Resolves` only
+   for the implementation issue. If the PR is abandoned, close its test
+   sub-issues as not planned.
+
+Dawid runs checks after merge on a build containing the change, records the
+build, hardware and results in each sub-issue, and ticks passed checks.
+Link failures to bugs. Dawid closes each sub-issue once all its checks pass.
+Test sub-issues need no PR of their own. Keep both parents open and
+unlabelled. Only test sub-issues get `needs-hw-test`.
 
 ## Pull requests
 
@@ -145,11 +178,10 @@ open ──► ready ──► PR open ──► merged ──► closed
   for Dawid's emergencies only. **Agents never use it**, even when their
   token allows it; a red check is fixed in the PR, or reported.
 - The PR template asks for:
-  - `Fixes CycleIQ/<repo>#<n>`, or `Refs …` when the issue has a HW test
+  - `Resolves CycleIQ/<repo>#<n>` for the implementation issue only
   - a short summary
   - **Verify**: the evidence (see below)
-  - **HW test**: "Not needed", what was done, or the checklist for Dawid
-  - notes for reviewers
+  - notes for reviewers, including links to any test sub-issues
 
 ## What counts as Verify evidence
 
@@ -186,9 +218,9 @@ not.
 3. Stay inside the issue. Anything else you notice becomes a note or a draft
    issue, not a drive-by fix.
 4. Run the build and tests the issue names, and paste their output in Verify.
-5. **Hardware handoff.** Agents can't flash or ride. If the issue has a HW
-   test, write its checklist in the PR's HW test section, use `Refs` instead of
-   `Fixes`, and add `needs-hw-test` to the issue. Dawid runs these in batches.
+5. **Hardware handoff.** Agents can't flash or ride. Follow the
+   [bench and ride instructions](#hardware-and-ride-checks). Link test sub-issues
+   in the PR and keep their checklists in the sub-issues.
 6. Done means: PR open, CI green where CI exists, Verify evidence posted, and
    the issue updated.
 

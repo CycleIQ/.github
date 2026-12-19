@@ -49,8 +49,8 @@ body:
     attributes:
       label: HW test
       description: |
-        `none`, or a checklist Dawid runs on the bike or bench. If it is a checklist, the PR uses `Refs` instead of `Fixes`
-        and the issue gets `needs-hw-test`.
+        `none`, or describe the bench and ride checks needed. Before review, create one test sub-issue per PR under each applicable parent,
+        [bench](https://github.com/CycleIQ/.github/issues/26) or [ride](https://github.com/CycleIQ/.github/issues/27). Put checklists in those sub-issues and label them `needs-hw-test`.
       value: none
     validations:
       required: true

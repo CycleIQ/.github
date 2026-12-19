@@ -1,7 +1,6 @@
 <!-- Title: a conventional commit, e.g. `feat: add trip reset`. It becomes the squash commit message. -->
 
-Fixes CycleIQ/<repo>#<n>
-<!-- Use `Refs` instead of `Fixes` when the issue has a HW test, so merging doesn't close it. -->
+Resolves CycleIQ/<repo>#<n>
 
 ## Summary
 
@@ -14,10 +13,12 @@ Paste the real output that proves each acceptance item: build logs, test results
 screenshots. Not a description of what you ran; the output itself.
 -->
 
-## HW test
-
-<!-- One of: "Not needed" / "Done: <what was run, on which hardware>" / the checklist handed off to Dawid. -->
-
 ## Notes for reviewers
 
 <!-- Anything risky, anything left out, follow-up issues. -->
+
+<!-- Before review, link one needs-hw-test sub-issue per applicable parent here.
+Use Resolves only for the implementation issue. Keep both parents open.
+Bench https://github.com/CycleIQ/.github/issues/26
+Ride https://github.com/CycleIQ/.github/issues/27
+-->
