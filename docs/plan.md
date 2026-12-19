@@ -57,14 +57,14 @@ Linear is out: the free tier's 2 teams and 250 issues are too tight, and the pai
 - **One organization Project (the board) is for Dawid.** Its built-in workflows add new issues automatically and move items when issues close or PRs merge. **Agents never touch the board**; GraphQL is blocked in cloud sessions, so they work only through issues, labels and sub-issues over REST.
 - **Statuses that matter to agents are labels**, which agents can set:
   - `ready`: has acceptance criteria and a way to verify; an agent can pick it up
-  - `needs-hw-test`: merged, waiting for Dawid to flash and verify on hardware
+  - `needs-hw-test`: bench and ride test sub-issues only
   - "in review" is shown by the linked PR; "done" means the issue is closed
 - **Labels** live in a single `labels.yml`, synced to every repo by a script or workflow:
   - *Area:* `display-ui`, `display-core`, `ctrl-cycleiq`, `ctrl-kt`, `protocol`, `esc-app`, `ble`, `ota`, `power`, `hardware`, `tooling`, `docs`
   - *Flags:* `ready`, `needs-hw-test`, `protocol-breaking`, `safety`
   - Type comes from organization issue types, not labels.
 - **`CycleIQ/.github` repo** holds the shared issue forms, PR template, `CONTRIBUTING.md` and `labels.yml`, which apply to every repo in the org. It also holds system-level docs: product vision, roadmap, cross-repo decision records, and this plan.
-- **PRs close issues** with `Fixes #12`, or `Fixes CycleIQ/peak#12` across repos.
+- **PRs close implementation issues** with `Resolves CycleIQ/<repo>#<n>`.
 - **Specs and decisions are docs as code** in each repo's `docs/`, so agents read and update them in the same PR as the code.
 
 ### Writing issues so an agent can pick them up
@@ -75,9 +75,9 @@ An issue can only move to **Ready** when it has these sections. An issue templat
 ## Acceptance     checklist of observable results
 ## Verify         exact commands/tests/screenshots that prove it (host-runnable where possible)
 ## Out of scope   what not to touch
-## HW test        none | checklist for Dawid to run on the bike/bench
+## HW test        none | bench or ride checks needed
 ```
-Issues use GitHub issue forms with these fields; only issues with every field filled get the `ready` label. Every agent PR has to show the Verify output. Anything with an HW test checklist gets the `needs-hw-test` label after merge. You then run those in batches with the checklist from each issue, so hardware verification is a scheduled step rather than something that silently doesn't happen.
+Issues use GitHub issue forms with these fields; only issues with every field filled get the `ready` label. Every agent PR has to show the Verify output. Implementation issues close on merge. Agents create one test sub-issue per PR under each applicable [standing tracker](../CONTRIBUTING.md#hardware-and-ride-checks) before review so Dawid can test in batches.
 
 ---
 

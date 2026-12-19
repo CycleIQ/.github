@@ -5,7 +5,7 @@ code, organization issue types (Bug, Feature, Task, Spike), sub-issues for
 cross-repo features and for each repo's epics, a shared label set, and one
 organization Project board that only Dawid uses.
 
-Status: Accepted, amended 2026-12-15 (see [Amendment](#amendment-2026-12-15-per-repo-epics)) · Plan: [section 2](../plan.md#2-issue-tracking-github-native)
+Status: Accepted, amended 2026-12-19 (see [Amendment](#amendment-2026-12-19-hardware-verification)) · Plan: [section 2](../plan.md#2-issue-tracking-github-native)
 
 ## Context
 
@@ -23,8 +23,8 @@ GitHub REST API but not GraphQL, which rules out editing Projects from an agent.
   groups its own work into epics (amended 2026-12-15; originally: roadmap
   tracks are parent issues in `CycleIQ/.github`).
 - Statuses agents care about are labels: `ready` (every issue-form field
-  filled; an agent can pick it up) and `needs-hw-test` (merged, waiting for
-  Dawid's hardware run). "In review" is the linked PR; "done" is a closed issue.
+  filled; an agent can pick it up) and `needs-hw-test` (bench and ride
+  test sub-issues, amended 2026-12-19). "In review" is the linked PR; "done" is a closed issue.
 - Labels (area plus flags) live in one `labels.yml`, synced to every repo.
 - `CycleIQ/.github` holds the shared issue forms, PR template, `CONTRIBUTING.md`,
   `labels.yml` and the system-level docs.
@@ -61,3 +61,12 @@ under its own epics instead:
   assist and safety, ...) and keep the parent next to the code.
 - Tracks 0 and 1, already done, stay as parent issues here. Cross-repo
   features still get a parent in the repo that owns the contract.
+
+## Amendment (2026-12-19): hardware verification
+
+Implementation issues close on merge so the board reflects delivered work.
+Bench and ride sessions happen on separate schedules. Each has a permanent
+[tracker](../../CONTRIBUTING.md#hardware-and-ride-checks) with one test
+sub-issue per applicable PR in the source repo. Dawid records results and
+closes each sub-issue independently. Closing an implementation issue makes no
+claim about deferred test results.

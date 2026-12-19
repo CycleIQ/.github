@@ -51,7 +51,7 @@
   description: "Every issue field is filled; an agent can pick it up"
 - name: needs-hw-test
   color: fbca04
-  description: "Merged; waiting for Dawid to flash and test on hardware"
+  description: "Bench or ride test sub-issue awaiting hardware verification"
 - name: protocol-breaking
   color: d93f0b
   description: "Older display or ESC builds stop working with this change"
