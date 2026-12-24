@@ -7,6 +7,7 @@ build, protocol spec) live in each repo's own `docs/`.
 | --- | --- |
 | [`vision.md`](vision.md) | What CycleIQ is, the v1.0 must-haves, what comes after, and the separate UI design track |
 | [`plan.md`](plan.md) | The agreed plan: state of the repos before Foundations, issue tracking, repo rules, protocol v1, the display rewrite, v1.0 scope, roadmap and the decision log |
+| [`brand/`](brand/README.md) | The draft Tola brand that will replace CycleIQ: name, symbol, colours and logo files |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | The workflow for issues, branches, commits and PRs |
 
 ## Decision records
