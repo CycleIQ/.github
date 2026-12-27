@@ -135,7 +135,7 @@ Behaviour (handshake, timing and freshness, acks, the config transaction) goes i
   - brake and throttle state
 - **Config channel:** read and write parameters by ID, with acks, persisted in ESC EEPROM. This covers wheel circumference, speed limit, battery cell count and chemistry (replacing the hardcoded 13S %), per-gear current tables and PAS sensitivity.
 - **ESC firmware update over CAN** *(after v1.0.0; IDs reserved, ADR 0012)*, using VESC's existing CAN bootloader path. That would let the phone update the whole bike: phone → display → ESC.
-- **Stays on classic CAN.** The VESC hardware (STM32F4) has no CAN-FD.
+- **Stays on classic CAN**, at 250 kbit/s (ADR 0013). The VESC hardware (STM32F4) has no CAN-FD.
 
 ### Compatibility
 A `COMPATIBILITY.md` lists which display versions work with which ESC versions and protocol versions. Bumping the protocol major version is a project-level decision, and its issue gets the `protocol-breaking` label.
@@ -237,6 +237,7 @@ Each decision has a full record in [`adr/`](adr/): context, decision, consequenc
 | 10 | **v1.0 scope agreed (section 6); UI design is a separate track** | Must-haves: readability, honest numbers, performance budgets, trip computer, alerts, on-display config, rider power, built for 3 buttons and gloves. Later: companion app, PIN/theft, navigation. Visual and interaction design happens in its own conversation; firmware stays design-agnostic until then. |
 | 11 | **ESC and display: heartbeat, info frame, OFF, the Mountain window; the ESC owns SoC** | Agreed with the ESC app architecture on 2026-12-14. The display sends a ~10 Hz heartbeat (ESC holds ~3 s, then zero assist, OFF after ~60 s) and an explicit OFF; the ESC sends an info frame (versions, modes, gear count); Mountain accepted only within 5 s of ESC boot. Amends 8: the ESC owns SoC. |
 | 12 | **Protocol v1 design** | Agreed 2026-12-15. HELLO merged into the heartbeat and info frame; ride commands sequenced and echoed in the state frame; CAN IDs in a `0xC1` block above VESC's with a priority field; stale after three periods, ESC lost after 1 s; a hand-written C library wraps the generated codec; JSON conformance vectors generated into a C runner; little-endian confirmed; ESC update over CAN later; the display rewrite implements v1 first. Amends 3 and 11. |
+| 13 | **The CAN bus runs at 250 kbit/s** | Agreed 2026-12-22. Fixed on every bike, so that Bafang's CAN torque sensors can share the bus. ESC firmware updates through the display take longer. Amends 12. |
 
 ## 8. Decisions
 All resolved; see the Decision log above.
