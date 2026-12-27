@@ -7,7 +7,7 @@ priority field, wraps the generated codec in a hand-written C library, and is
 implemented first by the display rewrite. ESC firmware update over CAN waits
 for a later version.
 
-Status: Accepted · Amends [ADR 0003](0003-dbc-defined-protocol-with-generated-codecs.md) and [ADR 0011](0011-esc-display-liveness-handshake-and-power.md) · Design: [`cycleiq-protocol` spec](https://github.com/CycleIQ/cycleiq-protocol/blob/main/docs/spec.md), [library architecture](https://github.com/CycleIQ/cycleiq-protocol/blob/main/docs/architecture.md) · Plan: [section 4](../plan.md#4-protocol-v1-rewrite)
+Status: Accepted, amended by [ADR 0013](0013-can-bus-at-250-kbit.md) (the bus runs at 250 kbit/s) · Amends [ADR 0003](0003-dbc-defined-protocol-with-generated-codecs.md) and [ADR 0011](0011-esc-display-liveness-handshake-and-power.md) · Design: [`cycleiq-protocol` spec](https://github.com/CycleIQ/cycleiq-protocol/blob/main/docs/spec.md), [library architecture](https://github.com/CycleIQ/cycleiq-protocol/blob/main/docs/architecture.md) · Plan: [section 4](../plan.md#4-protocol-v1-rewrite)
 
 ## Context
 
